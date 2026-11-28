@@ -1,10 +1,10 @@
 const IRAQI_GOVERNORATES = ["بغداد","البصرة","نينوى","أربيل","السليمانية","دهوك","كركوك","ديالى","الأنبار","بابل","كربلاء","النجف","القادسية","المثنى","ذي قار","ميسان","واسط","صلاح الدين"];
 const demoProducts = [
- {id:"p1",name:"HONOR X9d",category:"هواتف",description:"بطارية قوية وتجربة استخدام مميزة",price:493000,image:"",tag:"الأكثر طلباً"},
- {id:"p2",name:"HONOR 600",category:"هواتف",description:"تصميم أنيق وأداء متوازن",price:645000,image:"",tag:"جديد"},
- {id:"p3",name:"HONOR X7e",category:"هواتف",description:"خيار عملي للاستخدام اليومي",price:235000,image:"",tag:""},
- {id:"p4",name:"HONOR Pad",category:"تابلت",description:"شاشة واسعة للدراسة والترفيه",price:290000,image:"",tag:""},
- {id:"p5",name:"سماعات HONOR",category:"إكسسوارات",description:"صوت واضح واتصال لاسلكي",price:45000,image:"",tag:""},
+ {id:"p1",name:"HONOR X9d",displayNameAr:"هونر X9d",category:"هواتف",description:"بطارية قوية وتجربة استخدام مميزة",price:493000,image:"",tag:"الأكثر طلباً"},
+ {id:"p2",name:"HONOR 600",displayNameAr:"هونر 600",category:"هواتف",description:"تصميم أنيق وأداء متوازن",price:645000,image:"",tag:"جديد"},
+ {id:"p3",name:"HONOR X7e",displayNameAr:"هونر X7e",category:"هواتف",description:"خيار عملي للاستخدام اليومي",price:235000,image:"",tag:""},
+ {id:"p4",name:"HONOR Pad",displayNameAr:"تابلت هونر",category:"تابلت",description:"شاشة واسعة للدراسة والترفيه",price:290000,image:"",tag:""},
+ {id:"p5",name:"سماعات HONOR",displayNameAr:"سماعات هونر",category:"إكسسوارات",description:"صوت واضح واتصال لاسلكي",price:45000,image:"",tag:""},
  {id:"p6",name:"شاحن سريع",category:"إكسسوارات",description:"شحن عملي للأجهزة المتوافقة",price:25000,image:"",tag:""}
 ];
 
@@ -76,7 +76,7 @@ function renderProducts(){
    return (selectedBrand==="الكل"||brand.toLowerCase()===selectedBrand.toLowerCase()) &&
      (selectedDeviceType==="الكل"||type===selectedDeviceType) &&
      (selectedAvailability==="all"||(selectedAvailability==="available"&&Number(p.stock)>0)||(selectedAvailability==="unavailable"&&Number(p.stock)<=0)) &&
-     (`${p.name} ${p.description||""} ${p.brand||""}`).toLowerCase().includes(q);
+     (`${p.displayNameAr||""} ${p.name} ${p.description||""} ${p.brand||""}`).toLowerCase().includes(q);
  });
  // المتوفر أولاً، ثم نفذت الكمية مع الحفاظ على ترتيب المنتجات داخل كل مجموعة.
   const sortedProducts=[...filtered].sort((a,b)=>{const st=(Number(b.stock)>0?1:0)-(Number(a.stock)>0?1:0);if(catalogSort==="price-asc")return Number(a.price)-Number(b.price)||st;if(catalogSort==="price-desc")return Number(b.price)-Number(a.price)||st;if(catalogSort==="newest")return new Date(b.createdAt||0)-new Date(a.createdAt||0)||st;return st;});
@@ -84,11 +84,11 @@ function renderProducts(){
  if(productLoadMessage==="جاري تحميل المنتجات..."){$("product-grid").innerHTML=Array.from({length:6},()=>`<article class="product-card product-skeleton"><div class="skeleton-image"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line price"></div></article>`).join("");}
  else $("product-grid").innerHTML=visibleProducts.map(p=>`<article class="product-card">
    ${p.tag?`<span class="product-tag">${escapeHtml(p.tag)}</span>`:""}
-   <button type="button" class="product-view" data-details="${escapeHtml(p.id)}" aria-label="تفاصيل ${escapeHtml(p.name)}">
-     <div class="product-image">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">`:`<div class="product-placeholder"><span>${escapeHtml(p.brand||"TECH")}</span><b>${escapeHtml(p.name)}</b><small>HONOR AL-DIWANIYAH</small></div>`}</div>
+   <button type="button" class="product-view" data-details="${escapeHtml(p.id)}" aria-label="تفاصيل ${escapeHtml(p.displayNameAr||p.name)}">
+     <div class="product-image">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.displayNameAr||p.name)}" loading="lazy" decoding="async">`:`<div class="product-placeholder"><span>${escapeHtml(p.brand||"TECH")}</span><b>${escapeHtml(p.name)}</b><small>HONOR AL-DIWANIYAH</small></div>`}</div>
      <div class="product-card-copy">
        <span class="product-brand">${escapeHtml(p.brand||p.category||"")}</span>
-       <h3>${escapeHtml(p.name)}</h3>
+       <h3>${escapeHtml(p.displayNameAr||p.name)}</h3>
        <div class="product-meta">${p.variants?.length>1?"خيارات متعددة · "+p.variants.length+" نسخ":[p.ram,p.storage].filter(Boolean).map(escapeHtml).join(" · ")||escapeHtml(p.description||p.category||"")}</div>
        <div class="product-price-row"><b class="price">${money(p.price)}</b>${p.oldPrice>p.price?`<del class="old-price">${money(p.oldPrice)}</del>`:""}</div><small class="product-stock-note ${stockClass(stockState(p))}">${stockLabel(stockState(p))}</small>
      </div>
@@ -328,7 +328,7 @@ async function loadProducts(){
  try{
    const [{data:categories,error:categoryError},{data:rows,error:productError}]=await Promise.all([
      sb.from("categories").select("id,name,slug").eq("is_active",true),
-     sb.from("products").select("id,category_id,name,description,price,old_price,stock,image_url,images,brand,ram,storage,color,chipset,screen,camera,battery,protection,is_featured,is_active,created_at,variants,low_stock_threshold").eq("is_active",true).order("created_at",{ascending:false})
+     sb.from("products").select("id,category_id,name,display_name_ar,description,price,old_price,stock,image_url,images,brand,ram,storage,color,chipset,screen,camera,battery,protection,is_featured,is_active,created_at,variants,low_stock_threshold").eq("is_active",true).order("created_at",{ascending:false})
    ]);
 
    if(productError) throw productError;
@@ -340,6 +340,7 @@ async function loadProducts(){
      return {
        id:String(row.id),
        name:row.name,
+       displayNameAr:row.display_name_ar||"",
        categoryId:row.category_id||"",
        category:category?.name||"غير مصنف",
        categorySlug:category?.slug||"",
