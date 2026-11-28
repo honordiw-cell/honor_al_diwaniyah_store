@@ -1,10 +1,10 @@
 const IRAQI_GOVERNORATES = ["بغداد","البصرة","نينوى","أربيل","السليمانية","دهوك","كركوك","ديالى","الأنبار","بابل","كربلاء","النجف","القادسية","المثنى","ذي قار","ميسان","واسط","صلاح الدين"];
 const demoProducts = [
- {id:"p1",name:"HONOR X9d",category:"هواتف",description:"بطارية قوية وتجربة استخدام مميزة",price:493000,image:"",tag:"الأكثر طلباً"},
- {id:"p2",name:"HONOR 600",category:"هواتف",description:"تصميم أنيق وأداء متوازن",price:645000,image:"",tag:"جديد"},
- {id:"p3",name:"HONOR X7e",category:"هواتف",description:"خيار عملي للاستخدام اليومي",price:235000,image:"",tag:""},
- {id:"p4",name:"HONOR Pad",category:"تابلت",description:"شاشة واسعة للدراسة والترفيه",price:290000,image:"",tag:""},
- {id:"p5",name:"سماعات HONOR",category:"إكسسوارات",description:"صوت واضح واتصال لاسلكي",price:45000,image:"",tag:""},
+ {id:"p1",name:"HONOR X9d",displayNameAr:"هونر X9d",category:"هواتف",description:"بطارية قوية وتجربة استخدام مميزة",price:493000,image:"",tag:"الأكثر طلباً"},
+ {id:"p2",name:"HONOR 600",displayNameAr:"هونر 600",category:"هواتف",description:"تصميم أنيق وأداء متوازن",price:645000,image:"",tag:"جديد"},
+ {id:"p3",name:"HONOR X7e",displayNameAr:"هونر X7e",category:"هواتف",description:"خيار عملي للاستخدام اليومي",price:235000,image:"",tag:""},
+ {id:"p4",name:"HONOR Pad",displayNameAr:"تابلت هونر",category:"تابلت",description:"شاشة واسعة للدراسة والترفيه",price:290000,image:"",tag:""},
+ {id:"p5",name:"سماعات HONOR",displayNameAr:"سماعات هونر",category:"إكسسوارات",description:"صوت واضح واتصال لاسلكي",price:45000,image:"",tag:""},
  {id:"p6",name:"شاحن سريع",category:"إكسسوارات",description:"شحن عملي للأجهزة المتوافقة",price:25000,image:"",tag:""}
 ];
 
@@ -76,7 +76,7 @@ function renderProducts(){
    return (selectedBrand==="الكل"||brand.toLowerCase()===selectedBrand.toLowerCase()) &&
      (selectedDeviceType==="الكل"||type===selectedDeviceType) &&
      (selectedAvailability==="all"||(selectedAvailability==="available"&&Number(p.stock)>0)||(selectedAvailability==="unavailable"&&Number(p.stock)<=0)) &&
-     (`${p.name} ${p.description||""} ${p.brand||""}`).toLowerCase().includes(q);
+     (`${p.displayNameAr||""} ${p.name} ${p.description||""} ${p.brand||""}`).toLowerCase().includes(q);
  });
  // المتوفر أولاً، ثم نفذت الكمية مع الحفاظ على ترتيب المنتجات داخل كل مجموعة.
   const sortedProducts=[...filtered].sort((a,b)=>{const st=(Number(b.stock)>0?1:0)-(Number(a.stock)>0?1:0);if(catalogSort==="price-asc")return Number(a.price)-Number(b.price)||st;if(catalogSort==="price-desc")return Number(b.price)-Number(a.price)||st;if(catalogSort==="newest")return new Date(b.createdAt||0)-new Date(a.createdAt||0)||st;return st;});
@@ -84,11 +84,11 @@ function renderProducts(){
  if(productLoadMessage==="جاري تحميل المنتجات..."){$("product-grid").innerHTML=Array.from({length:6},()=>`<article class="product-card product-skeleton"><div class="skeleton-image"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line price"></div></article>`).join("");}
  else $("product-grid").innerHTML=visibleProducts.map(p=>`<article class="product-card">
    ${p.tag?`<span class="product-tag">${escapeHtml(p.tag)}</span>`:""}
-   <button type="button" class="product-view" data-details="${escapeHtml(p.id)}" aria-label="تفاصيل ${escapeHtml(p.name)}">
-     <div class="product-image">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">`:`<div class="product-placeholder"><span>${escapeHtml(p.brand||"TECH")}</span><b>${escapeHtml(p.name)}</b><small>HONOR AL-DIWANIYAH</small></div>`}</div>
+   <button type="button" class="product-view" data-details="${escapeHtml(p.id)}" aria-label="تفاصيل ${escapeHtml(p.displayNameAr||p.name)}">
+     <div class="product-image">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.displayNameAr||p.name)}" loading="lazy" decoding="async">`:`<div class="product-placeholder"><span>${escapeHtml(p.brand||"TECH")}</span><b>${escapeHtml(p.name)}</b><small>HONOR AL-DIWANIYAH</small></div>`}</div>
      <div class="product-card-copy">
        <span class="product-brand">${escapeHtml(p.brand||p.category||"")}</span>
-       <h3>${escapeHtml(p.name)}</h3>
+       <h3>${escapeHtml(p.displayNameAr||p.name)}</h3>
        <div class="product-meta">${p.variants?.length>1?"خيارات متعددة · "+p.variants.length+" نسخ":[p.ram,p.storage].filter(Boolean).map(escapeHtml).join(" · ")||escapeHtml(p.description||p.category||"")}</div>
        <div class="product-price-row"><b class="price">${money(p.price)}</b>${p.oldPrice>p.price?`<del class="old-price">${money(p.oldPrice)}</del>`:""}</div><small class="product-stock-note ${stockClass(stockState(p))}">${stockLabel(stockState(p))}</small>
      </div>
@@ -163,7 +163,8 @@ function showProductDetails(id){
  const variantStock=v=>Math.max(0,Number(v?.stock)||0);
  const variantState=()=>stockState(p,variantStock(selectedVariant));
  const installmentFor=price=>{const total=Number(price)*1.25;return {total,monthly:Math.ceil((total/10)/1000)*1000}};
- const installmentMessage=()=>{const calc=installmentFor(selectedVariant.price);return "أرغب بالاستفسار عن الشراء بالتقسيط عبر منصة أقساطي – مصرف الرافدين. الجهاز: "+p.name+"، النسخة: "+[selectedVariant.ram,selectedVariant.storage].filter(Boolean).join(" / ")+"، السعر النقدي: "+money(selectedVariant.price)+"، نسبة التحميل: 25%، إجمالي التقسيط قبل التقريب: "+money(calc.total)+"، القسط الشهري: "+money(calc.monthly)+" لمدة 10 أشهر، بدون دفعة أولى."};
+ const productDisplayName=p.displayNameAr||p.name;
+ const installmentMessage=()=>{const calc=installmentFor(selectedVariant.price);return "أرغب بالاستفسار عن الشراء بالتقسيط عبر منصة أقساطي – مصرف الرافدين. الجهاز: "+productDisplayName+"، النسخة: "+[selectedVariant.ram,selectedVariant.storage].filter(Boolean).join(" / ")+"، السعر النقدي: "+money(selectedVariant.price)+"، نسبة التحميل: 25%، إجمالي التقسيط قبل التقريب: "+money(calc.total)+"، القسط الشهري: "+money(calc.monthly)+" لمدة 10 أشهر، بدون دفعة أولى."};
  const specs=[
   ["الرام",selectedVariant.ram],["الذاكرة الداخلية",selectedVariant.storage],["المعالج",p.chipset],
   ["الشاشة",p.screen],["الكاميرات",p.camera],["البطارية والشحن",p.battery],
@@ -178,12 +179,12 @@ function showProductDetails(id){
   '<div class="landing-topline"><span class="eyebrow">HONOR AL-DIWANIYAH</span><span id="detail-stock-state" class="landing-stock '+stockClass(variantState())+'">'+stockLabel(variantState())+'</span><button type="button" class="product-share-btn" id="product-share-link" aria-label="مشاركة رابط المنتج">مشاركة المنتج ↗</button></div>'+
   '<div class="landing-overview">'+gallery+
    '<div class="landing-buy-panel"><span class="landing-brand" dir="auto">'+escapeHtml(p.brand||p.category||"متجر هونر الديوانية")+'</span>'+
-    '<h1 dir="auto">'+escapeHtml(p.name)+'</h1>'+
+    '<h1 dir="auto">'+escapeHtml(productDisplayName)+'</h1>'+
     '<div class="landing-memory" id="detail-memory" dir="auto">'+[selectedVariant.ram,selectedVariant.storage].filter(Boolean).map(escapeHtml).join(' · ')+'</div>'+
     '<div class="landing-price-line"><strong id="detail-price" dir="ltr">'+money(selectedVariant.price)+'</strong><del id="detail-old-price" dir="ltr" '+(Number(selectedVariant.old_price)>Number(selectedVariant.price)?'':'hidden')+'>'+money(selectedVariant.old_price)+'</del></div>'+'<div class="landing-stock-detail" id="detail-stock-text">'+stockLabel(variantState())+'</div>'+(productVariants.length>1?'<div class="product-variant-picker"><div class="variant-picker-head"><b>اختار سعة الجهاز</b><small>حدد الرام والذاكرة المناسبة إلك</small></div><div class="variant-options">'+productVariants.map((v,i)=>'<button type="button" class="variant-option '+(v.variant_key===selectedVariant.variant_key?'active':'')+'" data-variant-key="'+escapeHtml(v.variant_key)+'" aria-pressed="'+(v.variant_key===selectedVariant.variant_key?'true':'false')+'" '+(Number(v.stock)<=0?'disabled':'')+'><span class="variant-option-top"><b>'+escapeHtml(v.ram||"—")+'</b><span>'+escapeHtml(v.storage||"")+'</span></span><strong>'+money(v.price)+'</strong>'+(Number(v.stock)<=0?'<small class="variant-soldout">نفذت الكمية</small>':'')+'</button>').join('')+'</div></div>':'')+
     (productColors.length>1?'<div class="product-color-picker"><div class="product-color-heading"><b>اختار لون الجهاز</b><span>اللون المختار: <strong id="selected-product-color">'+escapeHtml(selectedProductColor||"لم يتم الاختيار")+'</strong></span></div><div class="product-color-options">'+productColors.map(color=>'<button type="button" class="product-color-option '+(color===selectedProductColor?'active':'')+'" data-product-color="'+escapeHtml(color)+'"><span class="color-dot"></span>'+escapeHtml(color)+'</button>').join('')+'</div></div>':productColors.length===1?'<div class="product-single-color">اللون المتوفر: <strong>'+escapeHtml(productColors[0])+'</strong></div>':'')+
     '<div class="landing-purchase-summary"><span>متوفر للطلب</span><span>التوصيل لجميع المحافظات</span></div>'+
-    '<div class="product-purchase-controls"><div class="product-quantity-row"><span>الكمية</span><div class="product-quantity-control"><button type="button" id="detail-qty-minus">−</button><b id="detail-qty-value">1</b><button type="button" id="detail-qty-plus">+</button></div></div><div class="landing-actions"><button type="button" class="landing-cart-btn" id="detail-add-cart" '+(variantStock(selectedVariant)<=0?'disabled':'')+'>أضف للسلة</button><button type="button" class="primary-btn" id="detail-order-now" '+(variantStock(selectedVariant)<=0?'disabled':'')+'>اشترِ الآن</button><a class="landing-whatsapp-btn" id="detail-product-whatsapp" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("أريد الاستفسار عن "+p.name+"، النسخة: "+[selectedVariant.ram,selectedVariant.storage].filter(Boolean).join(" / ")+"، السعر: "+money(selectedVariant.price))+'" target="_blank" rel="noopener">استفسار عبر واتساب</a></div><div class="product-secondary-actions"><button type="button" data-favorite="'+escapeHtml(p.id)+'">♡ المفضلة</button><button type="button" data-compare="'+escapeHtml(p.id)+'">⇄ مقارنة</button><a href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("استفسار عن "+p.name)+'" target="_blank" rel="noopener">استفسار عن الجملة</a></div></div><div class="product-delivery-note"><span aria-hidden="true">✓</span><span>التوصيل متاح لجميع محافظات العراق</span></div>'+
+    '<div class="product-purchase-controls"><div class="product-quantity-row"><span>الكمية</span><div class="product-quantity-control"><button type="button" id="detail-qty-minus">−</button><b id="detail-qty-value">1</b><button type="button" id="detail-qty-plus">+</button></div></div><div class="landing-actions"><button type="button" class="landing-cart-btn" id="detail-add-cart" '+(variantStock(selectedVariant)<=0?'disabled':'')+'>أضف للسلة</button><button type="button" class="primary-btn" id="detail-order-now" '+(variantStock(selectedVariant)<=0?'disabled':'')+'>اشترِ الآن</button><a class="landing-whatsapp-btn" id="detail-product-whatsapp" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("أريد الاستفسار عن "+productDisplayName+"، النسخة: "+[selectedVariant.ram,selectedVariant.storage].filter(Boolean).join(" / ")+"، السعر: "+money(selectedVariant.price))+'" target="_blank" rel="noopener">استفسار عبر واتساب</a></div><div class="product-secondary-actions"><button type="button" data-favorite="'+escapeHtml(p.id)+'">♡ المفضلة</button><button type="button" data-compare="'+escapeHtml(p.id)+'">⇄ مقارنة</button><a href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent("استفسار عن "+productDisplayName)+'" target="_blank" rel="noopener">استفسار عن الجملة</a></div></div><div class="product-delivery-note"><span aria-hidden="true">✓</span><span>التوصيل متاح لجميع محافظات العراق</span></div>'+
     '<div class="installment-offer"><div class="installment-offer-head"><img class="qicard-logo" src="https://gulanmedia.com/public/old_images/a_news/87788.jpg" alt="QiCard كي كارد"><div><b>أقساطي – مصرف الرافدين</b><small>متاح لموظفي الدولة</small></div><span class="installment-tag">تقسيط</span></div><div class="installment-monthly"><strong id="installment-monthly-value" dir="ltr">'+money(installmentFor(selectedVariant.price).monthly)+'</strong><small>شهرياً × 10 أشهر</small></div><div class="installment-details"><span>تحميل 25%</span><span>بدون دفعة أولى</span><span>استقطاع من الراتب</span></div><a class="installment-whatsapp" id="installment-whatsapp" href="https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(installmentMessage())+'" target="_blank" rel="noopener">استفسر عن التقسيط عبر واتساب ↗</a><small class="installment-disclaimer">تخضع الموافقة النهائية لشروط وإجراءات مصرف الرافدين.</small></div>'+
     ''+
    '</div>'+
@@ -191,11 +192,11 @@ function showProductDetails(id){
   '<section class="landing-section product-info-tabs" id="product-info-tabs"><div class="product-tab-buttons" role="tablist"><button type="button" class="product-info-tab active" data-info-tab="description">الوصف</button><button type="button" class="product-info-tab" data-info-tab="specs">المواصفات</button><button type="button" class="product-info-tab" data-info-tab="delivery">الضمان والتوصيل</button></div><div class="product-tab-panel" id="product-tab-description" data-tab-panel="description">'+(p.description?'<div dir="auto">'+escapeHtml(p.description)+'</div>':'<p>لا يوجد وصف إضافي لهذا المنتج.</p>')+'</div><div class="product-tab-panel" id="product-tab-specs" data-tab-panel="specs" hidden>'+(specs.length?'<div class="landing-spec-grid">'+specs.map((s,i)=>'<article class="landing-spec"><small>'+String(i+1).padStart(2,'0')+'</small><span dir="rtl">'+escapeHtml(s[0])+'</span><b data-spec-value="'+escapeHtml(s[0])+'" dir="auto">'+escapeHtml(s[1])+'</b></article>').join('')+'</div>':'<p>المواصفات غير متوفرة.</p>')+'</div><div class="product-tab-panel" id="product-tab-delivery" data-tab-panel="delivery"><div class="product-delivery-feature-grid"><article><b>التوصيل</b><span>متاح لجميع محافظات العراق</span></article><article><b>خدمات المتجر</b><span>خدمات البيع والصيانة حسب المتوفر</span></article></div></div></section>'+
   '<section class="landing-section product-reviews-section" id="product-reviews-section" hidden><div class="landing-section-title"><span>04 / CUSTOMER REVIEWS</span><h2>تقييمات الزبائن</h2></div><div id="product-reviews-list"></div></section>'+
 
-  (related.length?'<section class="landing-section"><div class="landing-section-title"><span>03 / YOU MAY ALSO LIKE</span><h2>منتجات مشابهة</h2></div><div class="landing-related">'+related.map(x=>'<button type="button" class="landing-related-card" data-related-product="'+escapeHtml(x.id)+'"><img data-related-image src="'+escapeHtml(x.image)+'" alt="'+escapeHtml(x.name)+'" loading="lazy"><b>'+escapeHtml(x.name)+'</b><strong dir="ltr">'+money(x.price)+'</strong></button>').join('')+'</div></section>':'')+
+  (related.length?'<section class="landing-section"><div class="landing-section-title"><span>03 / YOU MAY ALSO LIKE</span><h2>منتجات مشابهة</h2></div><div class="landing-related">'+related.map(x=>'<button type="button" class="landing-related-card" data-related-product="'+escapeHtml(x.id)+'"><img data-related-image src="'+escapeHtml(x.image)+'" alt="'+escapeHtml(x.displayNameAr||x.name)+'" loading="lazy"><b>'+escapeHtml(x.name)+'</b><strong dir="ltr">'+money(x.price)+'</strong></button>').join('')+'</div></section>':'')+
 
 
  '</div>';
- $("product-share-link")?.addEventListener("click",async()=>{const url=location.href;try{if(navigator.share){await navigator.share({title:p.name,text:p.name+" من HONOR AL-DIWANIYAH",url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("تم نسخ رابط المنتج");}else{prompt("انسخ رابط المنتج:",url)}}catch(err){if(err?.name!=="AbortError")toast("تعذر مشاركة الرابط");}});
+ $("product-share-link")?.addEventListener("click",async()=>{const url=location.href;try{if(navigator.share){await navigator.share({title:productDisplayName,text:productDisplayName+" من HONOR AL-DIWANIYAH",url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("تم نسخ رابط المنتج");}else{prompt("انسخ رابط المنتج:",url)}}catch(err){if(err?.name!=="AbortError")toast("تعذر مشاركة الرابط");}});
  document.querySelectorAll("[data-info-tab]").forEach(btn=>btn.addEventListener("click",()=>{const tab=btn.dataset.infoTab;document.querySelectorAll("[data-info-tab]").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll("[data-tab-panel]").forEach(panel=>panel.hidden=panel.dataset.tabPanel!==tab)}));
  loadProductReviews(p.id);
  document.querySelectorAll("[data-related-image]").forEach(img=>{
@@ -328,7 +329,7 @@ async function loadProducts(){
  try{
    const [{data:categories,error:categoryError},{data:rows,error:productError}]=await Promise.all([
      sb.from("categories").select("id,name,slug").eq("is_active",true),
-     sb.from("products").select("id,category_id,name,description,price,old_price,stock,image_url,images,brand,ram,storage,color,chipset,screen,camera,battery,protection,is_featured,is_active,created_at,variants,low_stock_threshold").eq("is_active",true).order("created_at",{ascending:false})
+     sb.from("products").select("id,category_id,name,display_name_ar,description,price,old_price,stock,image_url,images,brand,ram,storage,color,chipset,screen,camera,battery,protection,is_featured,is_active,created_at,variants,low_stock_threshold").eq("is_active",true).order("created_at",{ascending:false})
    ]);
 
    if(productError) throw productError;
@@ -340,6 +341,7 @@ async function loadProducts(){
      return {
        id:String(row.id),
        name:row.name,
+       displayNameAr:row.display_name_ar||"",
        categoryId:row.category_id||"",
        category:category?.name||"غير مصنف",
        categorySlug:category?.slug||"",
