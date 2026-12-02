@@ -351,6 +351,7 @@ function bind(){
  $("bulk-product-images")?.addEventListener("change",e=>{bulkImageFiles=[...(e.target.files||[])];previewBulkImageMatches()});
  $("bulk-image-apply")?.addEventListener("click",applyBulkProductImages);
  document.querySelectorAll(".nav-link").forEach(b=>b.onclick=()=>go(b.dataset.view));
+ $("sidebar-backdrop").onclick=()=> $("app").classList.remove("menu-open");
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  document.querySelectorAll("[data-open-product]").forEach(b=>b.onclick=()=>openProduct());
  document.querySelectorAll("[data-close-dialog]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
