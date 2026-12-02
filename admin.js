@@ -361,7 +361,7 @@ function bind(){
  $("product-images").onchange=e=>{const selected=[...e.target.files];newFiles.push(...selected);cleanupPreviews();renderImagePreview();e.target.value=""};
  ["product-search","product-category-filter","product-state-filter","product-stock-filter"].forEach(id=>$(id).addEventListener(id==="product-search"?"input":"change",renderProducts));
  ["order-search","order-status-filter"].forEach(id=>$(id).addEventListener(id==="order-search"?"input":"change",renderOrders));
- $("refresh-orders").onclick=loadAll;$("menu-toggle").onclick=()=>$("app").classList.toggle("menu-open");
+ $("refresh-orders").onclick=loadAll;$("menu-toggle").onclick=()=>$("app").classList.toggle("menu-open");$("sidebar-backdrop").onclick=()=>$("app").classList.remove("menu-open");
 
  $("admin-export-orders")?.addEventListener("click",exportOrders);
  $("save-delivery-rates")?.addEventListener("click",saveDeliveryRates);
