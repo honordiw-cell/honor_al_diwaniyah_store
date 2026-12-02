@@ -36,3 +36,52 @@
 /* Ensure native category dropdown options remain readable */
 #product-category-filter{color:#263638!important;background-color:#fff!important;opacity:1!important;visibility:visible!important}
 #product-category-filter option{color:#263638!important;background:#fff!important;font-size:14px!important}
+
+/* Mobile admin navigation and products layout */
+.sidebar-backdrop{display:none}
+@media(max-width:760px){
+  .sidebar{
+    width:min(82vw,320px);
+    max-width:calc(100vw - 48px);
+    z-index:31;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:18px 14px;
+  }
+  .menu-open .sidebar{transform:translateX(0)}
+  .sidebar-backdrop{
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:30;
+    border:0;
+    padding:0;
+    background:rgba(20,35,36,.42);
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .22s ease,visibility .22s ease;
+  }
+  .menu-open .sidebar-backdrop{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+  }
+  .menu-open{overflow:hidden}
+  .main-area{min-width:0;width:100%;max-width:100%;overflow-x:clip}
+  .view,.panel{min-width:0;max-width:100%}
+  #view-products #products-table{
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-inline:contain;
+    border-radius:12px;
+  }
+  #view-products #products-table>table{min-width:720px}
+  #view-products .panel{padding:14px}
+  #view-products .section-toolbar{flex-wrap:wrap}
+  #view-products .filter-bar{min-width:0}
+}
+
