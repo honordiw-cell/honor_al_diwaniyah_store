@@ -13,3 +13,17 @@
 .device-front b{position:absolute;z-index:2;left:0;right:0;bottom:28px;text-align:center;color:#ffffffb8;font:700 8px var(--latin);letter-spacing:3px}
 .device-orbit{position:absolute;z-index:-1;width:430px;height:125px;border:1px solid #ffffff24;border-radius:50%;left:50%;bottom:2px;transform:translateX(-50%) rotate(-18deg)}
 @media(max-width:760px){.hero-devices{height:255px;width:100%;max-width:340px}.device-back{height:220px;width:122px;left:20%;border-radius:22px}.device-front{height:235px;width:120px;right:20%;border-radius:22px}.device-back:before{width:45px;height:45px;border-radius:13px;top:13px;left:12px}.device-back:after{top:23px;left:21px;width:10px;height:10px;box-shadow:21px 0 0 -1px #15191f,21px 0 0 2px #747b87,0 21px 0 -1px #15191f,0 21px 0 2px #747b87}.device-front:before{inset:6px;border-radius:16px}.device-front:after{top:11px;width:38px;height:9px}.device-front i{width:52px;height:52px}.device-front b{font-size:6px;bottom:18px}.device-orbit{width:280px;height:80px}}
+
+/* Product detail gallery and technical specification polish */
+.detail-thumbs{display:flex;gap:8px;overflow:auto;margin-top:10px;padding-bottom:4px}
+.detail-thumbs button{width:64px;height:64px;flex:0 0 64px;border:1px solid #ffffff24;background:#1a1e25;padding:4px;cursor:pointer}
+.detail-thumbs button.active{border-color:var(--red)}
+.detail-thumbs img{width:100%;height:100%;object-fit:contain}
+.detail-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}
+.detail-specs>div{background:#1a1e25;border:1px solid #ffffff12;padding:10px;min-width:0}
+.detail-specs small{display:block;color:#858b94;font-size:8px;margin-bottom:5px}
+.detail-specs b{display:block;color:#f4f4f4;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.detail-variant{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#1a1e25;font-size:10px}
+.detail-variant small{color:#92969e}
+.detail-variant b{color:#fff}
+@media(max-width:760px){.detail-thumbs button{width:55px;height:55px;flex-basis:55px}.detail-specs{gap:6px}.detail-specs>div{padding:8px}}
